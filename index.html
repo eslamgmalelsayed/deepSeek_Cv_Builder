@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>CV - Alex Morgan | Full Stack .NET + Vue.js</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #e2e8f0;
+      font-family: 'Roboto', 'Segoe UI', 'Helvetica Neue', sans-serif;
+      padding: 0.75rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* EDITOR PANEL */
+    .editor-panel {
+      width: 260px;
+      background: white;
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+      padding: 0.8rem;
+      position: sticky;
+      top: 0.75rem;
+      height: fit-content;
+      border: 1px solid #dce5ec;
+      margin-right: 0.75rem;
+    }
+
+    .editor-panel h3 {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.6rem;
+      padding-bottom: 0.3rem;
+      border-bottom: 1px solid #cbd5e0;
+      color: #1e2f3f;
+    }
+
+    .control-group {
+      margin-bottom: 0.6rem;
+    }
+
+    .control-group label {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 600;
+      margin-bottom: 2px;
+      color: #2c3e50;
+    }
+
+    .control-group input {
+      width: 100%;
+      padding: 3px 5px;
+      font-size: 0.7rem;
+      border: 1px solid #cbd5e0;
+      border-radius: 4px;
+    }
+
+    .margin-control {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .margin-control input {
+      flex: 1;
+    }
+    .margin-control span {
+      font-size: 0.65rem;
+      color: #2c3e50;
+    }
+
+    .note {
+      font-size: 0.6rem;
+      color: #5a6e82;
+      margin-top: 0.8rem;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 0.5rem;
+    }
+
+    .btn-reset {
+      background: #e2e8f0;
+      border: none;
+      padding: 4px 8px;
+      font-size: 0.65rem;
+      border-radius: 4px;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 8px;
+      font-weight: 500;
+    }
+
+    .btn-reset:hover {
+      background: #cbd5e0;
+    }
+
+    /* CV PREVIEW AREA */
+    .cv-preview {
+      flex: 1;
+      max-width: 850px;
+    }
+
+    .pdf-toolbar {
+      text-align: right;
+      margin-bottom: 0.5rem;
+    }
+
+    .btn-pdf {
+      background-color: #2c3e50;
+      border: none;
+      color: white;
+      padding: 0.3rem 0.9rem;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+
+    .btn-pdf:hover {
+      background-color: #1e2f3a;
+    }
+
+    /* RESUME STYLES - NO OUTER BORDER */
+    .resume {
+      background: white;
+      box-shadow: none;
+      border: none;
+    }
+
+    /* Dynamic inner padding */
+    .resume-inner {
+      padding: var(--layout-padding, 0.3in);
+    }
+
+    /* Name - 24px */
+    .name {
+      font-size: 24px;
+      font-weight: 600;
+      color: #00478f;
+      margin-bottom: 0.2rem;
+    }
+
+    /* Job title - 24px */
+    .job-title-header {
+      font-size: 24px;
+      font-weight: 500;
+      color: #00478f;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Section titles */
+    .section-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #00478f;
+      margin: 0 0 0.5rem 0;
+    }
+
+    /* ALL OTHER TEXT - 14px body text */
+    .contact-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem 1.2rem;
+      font-size: 0.875rem;
+      color: #000000;
+      margin: 0.4rem 0 0.7rem 0;
+      border-bottom: 1px solid #dce5ec;
+      padding-bottom: 0.6rem;
+    }
+    .contact-row span, .contact-row a {
+      color: #000000;
+      text-decoration: none;
+    }
+    .contact-row a:hover {
+      text-decoration: underline;
+    }
+
+    .summary p {
+      font-size: 0.875rem;
+      line-height: 1.45;
+      color: #000000;
+      text-align: justify;
+      margin-bottom: 0.5rem;
+    }
+
+    /* Section common styles - ALL sections have consistent margin-top: 2rem default */
+    .skills-section,
+    .work-section,
+    .education-section,
+    .languages-section {
+      margin-top: var(--section-margin, 2rem);
+    }
+
+    /* Skills section gets an additional TOP border (but margin stays consistent) */
+    .skills-section {
+      border-top: 1px solid #dce5ec;
+      padding-top: 0.5rem;
+    }
+
+    /* Sections with bottom border (except last) */
+    .skills-section,
+    .work-section,
+    .education-section {
+      border-bottom: 1px solid #dce5ec;
+      padding-bottom: 0.5rem;
+    }
+
+    /* Last section - no bottom border */
+    .languages-section {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    /* Skills specific */
+    .skills-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #00478f;
+      margin-bottom: 0.4rem;
+    }
+    .skills-content {
+      padding: 0.2rem 0;
+    }
+    .skills-line {
+      font-size: 0.875rem;
+      line-height: 1.45;
+      margin-bottom: 0.25rem;
+      color: #000000;
+    }
+    .skills-label {
+      font-weight: 600;
+      color: #000000;
+    }
+    .skills-label:after {
+      content: ": ";
+    }
+
+    /* Work Experience */
+    .exp-header {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      align-items: baseline;
+      margin-bottom: 0.15rem;
+    }
+    .exp-role {
+      font-weight: 700;
+      font-size: 0.875rem;
+      color: #000000;
+    }
+    .exp-date {
+      font-size: 0.8rem;
+      font-weight: normal;
+      color: #000000;
+    }
+    
+    .exp-company {
+      font-weight: 500;
+      color: #000000;
+      margin-bottom: 0.3rem;
+      font-size: 0.875rem;
+      padding-left: 1rem;
+    }
+
+    .exp-desc ul {
+      list-style: disc;
+      margin-left: 1.8rem;
+      margin-top: 0.15rem;
+      margin-bottom: 0.25rem;
+      padding-left: 0.2rem;
+    }
+    .exp-desc li {
+      font-size: 0.875rem;
+      line-height: 1.4;
+      margin-bottom: 0.25rem;
+      color: #000000;
+    }
+
+    .experience-item {
+      margin-bottom: 0.8rem;
+    }
+
+    /* Education */
+    .project-note {
+      border-left: none;
+      background: transparent;
+      padding: 0;
+      margin-top: 0.25rem;
+      font-size: 0.875rem;
+      color: #000000;
+    }
+
+    .education-line {
+      font-size: 0.875rem;
+      color: #000000;
+      margin-bottom: 0.15rem;
+    }
+
+    /* Languages & Personal Skills - bullets each on new line */
+    .personal-skills-list {
+      list-style: disc;
+      margin-left: 1.4rem;
+      margin-top: 0.35rem;
+      padding-left: 0.2rem;
+      display: block;
+    }
+    .personal-skills-list li {
+      font-size: 0.875rem;
+      color: #000000;
+      margin-bottom: 0.3rem;
+      line-height: 1.4;
+    }
+
+    /* Editable fields */
+    [contenteditable="true"] {
+      outline: none;
+      cursor: text;
+      border-radius: 2px;
+    }
+    [contenteditable="true"]:hover {
+      background: #fafcff;
+    }
+    [contenteditable="true"]:focus {
+      background: #fffef7;
+      box-shadow: 0 0 0 1px #cbd5e0;
+    }
+
+    /* PRINT STYLES */
+    @media print {
+      body {
+        background: white;
+        padding: 0;
+        margin: 0;
+      }
+      .editor-panel, .pdf-toolbar {
+        display: none;
+      }
+      .cv-preview {
+        max-width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      .resume {
+        background: white;
+        margin: 0;
+        padding: 0;
+        border: none;
+      }
+      .resume-inner {
+        padding: var(--print-padding, 0.2in) !important;
+      }
+      .skills-section, .work-section, .education-section, .languages-section {
+        margin-top: var(--print-section-margin, 2rem) !important;
+      }
+      .experience-item {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .contact-row a {
+        text-decoration: none;
+        color: black;
+      }
+      * {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .personal-skills-list li {
+        margin-bottom: 0.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="editor-panel">
+  <h3>Customize CV</h3>
+  
+  <div class="control-group">
+    <label>Primary Color (Name, Job, Section Titles)</label>
+    <input type="color" id="primaryColor" value="#00478f">
+  </div>
+  
+  <div class="control-group">
+    <label>Section Margin (rem) - space between sections (default: 2rem)</label>
+    <div class="margin-control">
+      <input type="number" id="sectionMargin" value="2" step="0.25" min="0.5" max="4">
+      <span>rem</span>
+    </div>
+  </div>
+  
+  <div class="control-group">
+    <label>Layout Padding (in) - outer spacing</label>
+    <div class="margin-control">
+      <input type="number" id="layoutPadding" value="0.25" step="0.05" min="0.1" max="0.6">
+      <span>inches</span>
+    </div>
+  </div>
+  
+  <button class="btn-reset" id="resetBtn">Reset to Default (2rem margin)</button>
+  <div class="note">✏️ Click any text to edit. All sections have consistent margin-top (default 2rem). SKILLS section has top border. Personal Skills bullets each on new line.</div>
+</div>
+
+<div class="cv-preview">
+  <div class="pdf-toolbar">
+    <button class="btn-pdf" id="downloadPDFBtn">📄 Save as PDF</button>
+  </div>
+  <div class="resume" id="resume-card">
+    <div class="resume-inner" id="resumeInner">
+      <!-- HEADER - MOCK DATA -->
+      <div class="name" contenteditable="true" id="editableName">Alex Morgan</div>
+      <div class="job-title-header" contenteditable="true" id="editableJobTitle">Full Stack Developer</div>
+      
+      <div class="contact-row" id="contactRow" contenteditable="true">
+        +1 (555) 987-6543 | Seattle, WA | alex.morgan@example.com | linkedin.com/in/alexmorgan | github.com/alexmorgan
+      </div>
+      
+      <!-- SUMMARY - MOCK DATA -->
+      <div class="summary" contenteditable="true" id="editableSummary">
+        <p>Senior Full Stack Developer with 10+ years of experience building scalable, high-performance web applications using .NET Core, Web API, and Vue.js. Expertise in leading technical teams, designing microservices architectures, and optimizing database performance. Proven track record in fintech and healthcare sectors with a strong focus on security, compliance, and user-centric design.</p>
+      </div>
+      
+      <!-- SKILLS section - same margin-top as other sections -->
+      <div class="skills-section" id="skillsSection">
+        <div class="skills-title" contenteditable="true" id="skillsTitleText">SKILLS</div>
+        <div class="skills-content" id="skillsContent" contenteditable="true">
+          <div class="skills-line"><span class="skills-label">Backend</span> .NET 6/8, ASP.NET Core, Web API, Entity Framework Core, Dapper, ADO.NET, LINQ, MediatR, Hangfire, xUnit</div>
+          <div class="skills-line"><span class="skills-label">Frontend</span> Vue.js 2/3, Pinia, Vue Router, TypeScript, JavaScript, jQuery, HTML5, CSS3, Tailwind, Bootstrap</div>
+          <div class="skills-line"><span class="skills-label">Databases & DevOps</span> SQL Server, PostgreSQL, MySQL, Cosmos DB, Redis, RabbitMQ, Azure, Docker, Kubernetes, GitHub Actions</div>
+        </div>
+      </div>
+      
+      <!-- WORK EXPERIENCE - MOCK DATA -->
+      <div class="work-section" id="workSection">
+        <div class="section-title" contenteditable="true">Work Experience</div>
+        <div id="workExperiences" contenteditable="true">
+          <div class="experience-item">
+            <div class="exp-header"><span class="exp-role">Lead Full Stack Developer</span> <span class="exp-date">March 2022 – Present</span></div>
+            <div class="exp-company">NexGen Financial | Seattle, WA</div>
+            <div class="exp-desc">
+              <ul>
+                <li>Led migration of legacy monolith to microservices using .NET Core and Vue.js, improving deployment frequency by 70%.</li>
+                <li>Designed and implemented secure payment processing API handling $10M+ monthly transactions.</li>
+                <li>Mentored team of 5 developers, established coding standards and CI/CD pipelines.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="experience-item">
+            <div class="exp-header"><span class="exp-role">Full Stack Developer</span> <span class="exp-date">Jan 2019 – Feb 2022</span></div>
+            <div class="exp-company">HealthTech Solutions | Austin, TX</div>
+            <div class="exp-desc">
+              <ul>
+                <li>Developed HIPAA-compliant patient portal using ASP.NET Core and Vue.js, serving 200+ clinics nationwide.</li>
+                <li>Optimized complex SQL queries reducing report generation time from 45 seconds to under 3 seconds.</li>
+                <li>Integrated third-party EHR systems via REST APIs and background job processing with Hangfire.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="experience-item">
+            <div class="exp-header"><span class="exp-role">Software Engineer</span> <span class="exp-date">Jun 2016 – Dec 2018</span></div>
+            <div class="exp-company">CodeLabs | Chicago, IL</div>
+            <div class="exp-desc">
+              <ul>
+                <li>Built and maintained internal CRM tools using ASP.NET MVC, Web API, and jQuery.</li>
+                <li>Implemented JWT-based authentication and role-based authorization for multi-tenant architecture.</li>
+                <li>Reduced bug backlog by 40% through proactive testing and code reviews.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- EDUCATION - MOCK DATA -->
+      <div class="education-section" id="educationSection">
+        <div class="section-title" contenteditable="true">Education</div>
+        <div id="educationBlock" contenteditable="true">
+          <div class="education-line"><strong>Master of Science in Computer Science</strong> — Georgia Institute of Technology (2014–2016)</div>
+          <div class="education-line"><strong>Bachelor of Engineering in Software Engineering</strong> — University of Illinois Urbana-Champaign (2010–2014)</div>
+          <div class="project-note"><strong>Graduation Project:</strong> Real-time Collaborative Code Editor – Built with .NET Core, SignalR, and Vue.js.</div>
+        </div>
+      </div>
+      
+      <!-- LANGUAGES & PERSONAL SKILLS - bullets each on new line -->
+      <div class="languages-section" id="languagesSection">
+        <div class="section-title" contenteditable="true">Languages & Personal Skills</div>
+        <div id="languagesBlock">
+          <div class="education-line" contenteditable="true"><strong>Languages:</strong> English (Native), Spanish (Fluent), French (Conversational)</div>
+          <div contenteditable="true" style="margin-top: 0.5rem; font-size: 0.875rem; font-weight: 600; color: #00478f;">Personal Skills</div>
+          <ul class="personal-skills-list" id="personalSkillsList" contenteditable="true">
+            <li>Strong analytical and problem-solving capabilities</li>
+            <li>Excellent communication and cross-functional collaboration</li>
+            <li>Adaptable and fast learner in emerging technologies</li>
+            <li>Proactive ownership and results-driven mindset</li>
+            <li>Mentoring and knowledge sharing with junior developers</li>
+            <li>Agile/Scrum certified with Jira and Confluence expertise</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const primaryColorInput = document.getElementById('primaryColor');
+  const sectionMarginInput = document.getElementById('sectionMargin');
+  const layoutPaddingInput = document.getElementById('layoutPadding');
+  const resumeCard = document.getElementById('resume-card');
+  const resumeInner = document.getElementById('resumeInner');
+  
+  // Function to apply primary color
+  function applyPrimaryColor() {
+    const color = primaryColorInput.value;
+    const nameEl = document.querySelector('.name');
+    if (nameEl) nameEl.style.color = color;
+    const jobTitleEl = document.querySelector('.job-title-header');
+    if (jobTitleEl) jobTitleEl.style.color = color;
+    const sectionTitles = document.querySelectorAll('.section-title');
+    sectionTitles.forEach(title => {
+      title.style.color = color;
+    });
+    const skillsTitle = document.querySelector('.skills-title');
+    if (skillsTitle) skillsTitle.style.color = color;
+    // Also update the "Personal Skills" heading inside languages section
+    const personalHeading = document.querySelector('#languagesBlock div[contenteditable="true"]');
+    if (personalHeading && personalHeading.innerText.includes('Personal Skills')) {
+      personalHeading.style.color = color;
+    }
+  }
+  
+  // Function to apply dynamic section margins (consistent for ALL sections)
+  function applySectionMargin() {
+    const marginValue = sectionMarginInput.value + 'rem';
+    const printMarginValue = sectionMarginInput.value + 'rem';
+    
+    // Apply to all major sections
+    document.querySelectorAll('.skills-section, .work-section, .education-section, .languages-section').forEach(section => {
+      section.style.marginTop = marginValue;
+    });
+    
+    document.documentElement.style.setProperty('--print-section-margin', printMarginValue);
+    resumeCard.style.setProperty('--section-margin', marginValue);
+  }
+  
+  // Function to apply dynamic layout padding
+  function applyLayoutPadding() {
+    const paddingValue = layoutPaddingInput.value + 'in';
+    const printPaddingValue = layoutPaddingInput.value + 'in';
+    
+    if (resumeInner) {
+      resumeInner.style.padding = paddingValue;
+    }
+    
+    document.documentElement.style.setProperty('--print-padding', printPaddingValue);
+    resumeCard.style.setProperty('--layout-padding', paddingValue);
+  }
+  
+  function resetToDefault() {
+    primaryColorInput.value = '#00478f';
+    sectionMarginInput.value = '2';
+    layoutPaddingInput.value = '0.25';
+    applyPrimaryColor();
+    applySectionMargin();
+    applyLayoutPadding();
+  }
+  
+  primaryColorInput.addEventListener('input', applyPrimaryColor);
+  sectionMarginInput.addEventListener('input', applySectionMargin);
+  layoutPaddingInput.addEventListener('input', applyLayoutPadding);
+  document.getElementById('resetBtn').addEventListener('click', resetToDefault);
+  
+  // PDF generation with dynamic filename
+  const downloadBtn = document.getElementById('downloadPDFBtn');
+  
+  if (downloadBtn) {
+    downloadBtn.addEventListener('click', function() {
+      const nameEl = document.getElementById('editableName');
+      const jobTitleEl = document.getElementById('editableJobTitle');
+      let name = nameEl ? nameEl.innerText.trim() : 'Alex_Morgan';
+      let job = jobTitleEl ? jobTitleEl.innerText.trim() : 'Full_Stack_Developer';p
+      
+      name = name.replace(/[^\w\s\u0600-\u06FF]/g, '').replace(/\s+/g, '_').substring(0, 50);
+      job = job.replace(/[^\w\s\u0600-\u06FF]/g, '').replace(/\s+/g, '_').substring(0, 40);
+      
+      const filename = `${name}_${job}_CV.pdf`;
+      
+      const originalTitle = document.title;
+      document.title = filename.replace('.pdf', '');
+      window.print();
+      setTimeout(() => {
+        document.title = originalTitle;
+      }, 1000);
+    });
+  }
+  
+  // Apply defaults on load
+  applyPrimaryColor();
+  applySectionMargin();
+  applyLayoutPadding();
+</script>
+</body>
+</html>
